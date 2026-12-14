@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827"><title>বাংলা ভিডিও মেকার</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#f8fafc;font-family:system-ui,"Noto Sans Bengali",sans-serif;padding:18px}.wrap{max-width:760px;margin:auto}h1{font-size:25px}p{color:#cbd5e1}.panel{background:#172033;border:1px solid #334155;border-radius:16px;padding:16px;margin:14px 0}label{display:block;margin:12px 0 6px}textarea,input{width:100%;padding:12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:white;font:inherit}textarea{min-height:120px}button{border:0;border-radius:10px;padding:12px 16px;margin:8px 6px 0 0;background:#2563eb;color:white;font-weight:700;font-size:15px}button.secondary{background:#475569}canvas{display:block;width:min(100%,270px);height:auto;margin:12px auto;background:#000;border-radius:12px}.small{font-size:13px;color:#94a3b8}
+</style></head>
+<body><main class="wrap"><h1>🎬 বাংলা ভিডিও মেকার</h1><p>ছবি, বাংলা গল্প ও ভয়েস দিয়ে সহজে 9:16 ভিডিও তৈরি করুন।</p>
+<section class="panel"><label for="story">আপনার গল্প লিখুন</label><textarea id="story" placeholder="এখানে বাংলা গল্প লিখুন..."></textarea>
+<label for="photos">ছবি নির্বাচন করুন</label><input id="photos" type="file" accept="image/*" multiple>
+<p class="small">ছবি নির্বাচন করার পর প্রিভিউ দেখুন। ভিডিওতে ছবিগুলো স্লাইডশো হিসেবে চলবে।</p>
+<canvas id="preview" width="360" height="640"></canvas>
+<button id="previewBtn" class="secondary">প্রিভিউ দেখুন</button><button id="voiceBtn" class="secondary">বাংলা ভয়েস শুনুন</button><button id="makeBtn">ভিডিও তৈরি করুন</button>
+<p id="status" class="small">প্রথমে গল্প ও ছবি যোগ করুন।</p><a id="download" hidden style="color:#93c5fd">ভিডিও ডাউনলোড করুন</a></section>
+<p class="small">নোট: এটি ফ্রি বেসিক সংস্করণ। ছবির স্লাইডশো ও ডিভাইসের উপলব্ধ বাংলা ভয়েস ব্যবহার করে। AI দিয়ে নতুন চলমান দৃশ্য তৈরি করে না।</p></main>
+<script>
+const story=document.getElementById('story'),files=document.getElementById('photos'),canvas=document.getElementById('preview'),ctx=canvas.getContext('2d'),status=document.getElementById('status');let imgs=[],idx=0;
+function draw(i=0){ctx.fillStyle='#111827';ctx.fillRect(0,0,360,640);if(!imgs.length){ctx.fillStyle='white';ctx.textAlign='center';ctx.font='24px sans-serif';ctx.fillText('আপনার ছবি এখানে দেখা যাবে',180,320);return}let im=imgs[i%imgs.length],s=Math.max(360/im.width,640/im.height),w=im.width*s,h=im.height*s;ctx.drawImage(im,(360-w)/2,(640-h)/2,w,h)}
+files.onchange=()=>{imgs=[];[...files.files].forEach(f=>{let u=URL.createObjectURL(f),im=new Image();im.onload=()=>{imgs.push(im);draw()};im.src=u});status.textContent=files.files.length+'টি ছবি নেওয়া হয়েছে।'};
+document.getElementById('previewBtn').onclick=()=>{draw(idx++);status.textContent='প্রিভিউ তৈরি হয়েছে।'};
+document.getElementById('voiceBtn').onclick=()=>{if(!story.value.trim())return status.textContent='আগে গল্প লিখুন।';if(!('speechSynthesis'in window))return status.textContent='এই ব্রাউজারে ভয়েস সুবিধা নেই।';speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(story.value);u.lang='bn-BD';speechSynthesis.speak(u);status.textContent='ডিভাইসের বাংলা ভয়েস চালু করার চেষ্টা করা হচ্ছে।'};
+document.getElementById('makeBtn').onclick=async()=>{if(!imgs.length)return status.textContent='আগে অন্তত একটি ছবি নির্বাচন করুন।';let stream=canvas.captureStream(1),rec;try{rec=new MediaRecorder(stream,{mimeType:'video/webm'});}catch(e){return status.textContent='এই ব্রাউজারে ভিডিও রেকর্ডিং সমর্থিত নয়।'}let chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{let a=document.getElementById('download'),url=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.href=url;a.download='bangla-video.webm';a.hidden=false;status.textContent='ভিডিও তৈরি হয়েছে। ডাউনলোড লিংকে চাপ দিন।'};let n=0;rec.start();status.textContent='ভিডিও তৈরি হচ্ছে...';let timer=setInterval(()=>{draw(n++);if(n>=imgs.length){clearInterval(timer);rec.stop()}},1800)};
+draw();
+</script></body></html>
